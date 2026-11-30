@@ -1,0 +1,40 @@
+/* LumaEdit design tokens — UI_Spec.md */
+:root {
+  /* Colours (dark only in v1) */
+  --bg: #121214;
+  --panel: #1A1A1E;
+  --panel-2: #212127;
+  --border: #2A2A31;
+  --text: #E6E6EA;
+  --muted: #8A8A94;
+  --accent: #6C8CFF;
+  --accent-soft: #6C8CFF22;
+  --danger: #FF6B6B;
+  --ok: #5ED69B;
+
+  /* Canvas surround & checkerboard */
+  --canvas-surround: #0C0C0E;
+  --checkerboard-a: #3A3A3A;
+  --checkerboard-b: #2E2E2E;
+
+  /* Spacing scale */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+
+  /* Radius */
+  --radius-6: 6px;
+  --radius-10: 10px;
+
+  /* Typography */
+  --font-stack: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --size-12: 12px;
+  --size-13: 13px;
+  --size-15: 15px;
+  --size-20: 20px;
+
+  /* Shadow (dialogs only) */
+  --shadow-dialog: 0 12px 40px #00000080;
+}
