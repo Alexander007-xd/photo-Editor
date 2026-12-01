@@ -1,0 +1,15 @@
+{
+  "name": "lumaedit-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "npm run dev --workspace=lumaedit",
+    "build": "npm run build --workspace=lumaedit",
+    "preview": "npm run preview --workspace=lumaedit",
+    "lint": "npm run lint --workspace=lumaedit",
+    "test": "npm run test --workspace=lumaedit"
+  },
+  "workspaces": [
+    "lumaedit"
+  ]
+}

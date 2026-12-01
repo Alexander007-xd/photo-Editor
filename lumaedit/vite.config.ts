@@ -14,8 +14,10 @@ export default defineConfig({
     minify: 'esbuild',
   },
   server: {
-    port: 1420,
+    host: '0.0.0.0',
+    port: 3000,
     strictPort: true,
+    allowedHosts: true,
   },
   test: {
     environment: 'jsdom',

@@ -1,4 +1,6 @@
 export { BasicPanel } from './Basic'
+export { CurvesPanel } from './Curves'
+export { HslPanel } from './Hsl'
 export { GradingPanel } from './Grading'
 export { LutPanel } from './Lut'
 export { EffectsPanel } from './Effects'

@@ -1,0 +1,5 @@
+{
+  "name": "LumaEdit",
+  "description": "Lightweight GPU-accelerated non-destructive photo editor with WebGL2 adjustments, color grading, curves, 3D LUTs, and presets.",
+  "requestFramePermissions": []
+}

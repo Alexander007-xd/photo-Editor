@@ -1,10 +1,11 @@
-import React, { useRef, useCallback } from 'react'
+import React, { useRef, useCallback, useEffect } from 'react'
 import { GradeWheel } from '../types/edit'
 import { Slider } from './Slider'
 
 export interface ColorWheelProps {
   label: string
   wheel: GradeWheel
+  size?: number
   onChange: (field: keyof GradeWheel, value: number) => void
   onDragStart?: () => void
   onDragEnd?: () => void
@@ -13,6 +14,7 @@ export interface ColorWheelProps {
 export function ColorWheel({
   label,
   wheel,
+  size = 86,
   onChange,
   onDragStart,
   onDragEnd,
@@ -20,14 +22,26 @@ export function ColorWheel({
   const wheelRef = useRef<HTMLDivElement | null>(null)
   const isDragging = useRef(false)
 
-  const radius = 40 // wheel radius in px
-  const size = radius * 2
-
-  // Convert hue and sat to cartesian coordinates (offset from center)
+  const radius = size / 2
   const hueRad = (wheel.hue / 360) * Math.PI * 2
-  const r = (wheel.sat / 100) * radius
+  const r = (wheel.sat / 100) * (radius - 3)
   const handleX = radius + Math.cos(hueRad) * r
   const handleY = radius + Math.sin(hueRad) * r
+
+  useEffect(() => {
+    const endDrag = () => {
+      if (isDragging.current) {
+        isDragging.current = false
+        onDragEnd?.()
+      }
+    }
+    window.addEventListener('pointerup', endDrag)
+    window.addEventListener('pointercancel', endDrag)
+    return () => {
+      window.removeEventListener('pointerup', endDrag)
+      window.removeEventListener('pointercancel', endDrag)
+    }
+  }, [onDragEnd])
 
   const updateFromCoords = useCallback(
     (clientX: number, clientY: number) => {
@@ -39,8 +53,9 @@ export function ColorWheel({
       const dy = clientY - cy
 
       let dist = Math.sqrt(dx * dx + dy * dy)
-      dist = Math.min(dist, radius)
-      const sat = Math.round((dist / radius) * 100)
+      const maxR = Math.max(1, radius - 3)
+      dist = Math.min(dist, maxR)
+      const sat = Math.round((dist / maxR) * 100)
 
       let angle = Math.atan2(dy, dx)
       if (angle < 0) angle += Math.PI * 2
@@ -65,7 +80,7 @@ export function ColorWheel({
     updateFromCoords(e.clientX, e.clientY)
   }
 
-  const handlePointerUp = (_e: React.PointerEvent) => {
+  const handlePointerUp = () => {
     if (!isDragging.current) return
     isDragging.current = false
     onDragEnd?.()
@@ -77,6 +92,8 @@ export function ColorWheel({
     onChange('lum', 0)
   }
 
+  const isActive = wheel.sat > 0 || wheel.lum !== 0
+
   return (
     <div
       style={{
@@ -85,20 +102,42 @@ export function ColorWheel({
         alignItems: 'center',
         gap: '6px',
         flex: 1,
-        minWidth: '80px',
+        minWidth: `${size}px`,
       }}
     >
-      <span
+      <div
         style={{
-          fontSize: 'var(--size-12)',
-          fontWeight: 500,
-          color: 'var(--text)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          width: '100%',
+          maxWidth: `${Math.max(size, 110)}px`,
         }}
       >
-        {label}
-      </span>
+        <span
+          style={{
+            fontSize: 'var(--size-12)',
+            fontWeight: 500,
+            color: isActive ? 'var(--text)' : 'var(--muted)',
+          }}
+        >
+          {label}
+        </span>
+        {isActive && (
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '10px',
+              color: 'var(--muted)',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {wheel.hue}° · {wheel.sat}%
+          </span>
+        )}
+      </div>
 
-      {/* Wheel disk */}
+      {/* Calibrated Color Wheel */}
       <div
         ref={wheelRef}
         onPointerDown={handlePointerDown}
@@ -113,34 +152,79 @@ export function ColorWheel({
           position: 'relative',
           cursor: 'crosshair',
           background: `
-            radial-gradient(circle at center, #ffffff 0%, rgba(255,255,255,0) 100%),
-            conic-gradient(from 0deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)
+            radial-gradient(circle at center, rgba(32, 32, 38, 0.96) 0%, rgba(28, 28, 34, 0.45) 45%, rgba(28, 28, 34, 0) 100%),
+            conic-gradient(from 90deg, #dc4c4c, #d89b38, #b8c93c, #42b85c, #38b2b2, #4678dc, #9458d8, #d44ca8, #dc4c4c)
           `,
-          boxShadow: 'inset 0 0 4px rgba(0,0,0,0.4)',
-          border: '1px solid var(--border)',
+          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 2px 10px rgba(0,0,0,0.45)',
           touchAction: 'none',
         }}
       >
-        {/* Wheel indicator handle */}
+        {/* Subtle center crosshairs */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '18%',
+            bottom: '18%',
+            width: '1px',
+            backgroundColor: 'rgba(255,255,255,0.12)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '18%',
+            right: '18%',
+            height: '1px',
+            backgroundColor: 'rgba(255,255,255,0.12)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Line from center to active point */}
+        {wheel.sat > 2 && (
+          <svg
+            aria-hidden="true"
+            width={size}
+            height={size}
+            style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+          >
+            <line
+              x1={radius}
+              y1={radius}
+              x2={handleX}
+              y2={handleY}
+              stroke="rgba(255,255,255,0.45)"
+              strokeWidth={1}
+            />
+          </svg>
+        )}
+
+        {/* Wheel indicator reticle */}
         <div
           style={{
             position: 'absolute',
             left: `${handleX}px`,
             top: `${handleY}px`,
-            width: '10px',
-            height: '10px',
+            width: '11px',
+            height: '11px',
             borderRadius: '50%',
             transform: 'translate(-50%, -50%)',
             border: '2px solid #ffffff',
-            boxShadow: '0 0 2px rgba(0,0,0,0.8)',
-            backgroundColor: wheel.sat > 0 ? `hsl(${wheel.hue}, ${wheel.sat}%, 50%)` : '#888',
+            boxShadow: '0 1px 4px rgba(0,0,0,0.85)',
+            backgroundColor:
+              wheel.sat > 0 ? `hsl(${wheel.hue}, ${Math.min(85, wheel.sat + 20)}%, 55%)` : '#52525B',
             pointerEvents: 'none',
           }}
         />
       </div>
 
-      {/* Luminance slider for this wheel */}
-      <div style={{ width: '100%', marginTop: '4px' }}>
+      {/* Luminance slider */}
+      <div style={{ width: '100%', maxWidth: `${Math.max(size, 140)}px`, marginTop: '2px' }}>
         <Slider
           label="Lum"
           value={wheel.lum}

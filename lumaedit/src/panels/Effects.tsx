@@ -8,6 +8,7 @@ export interface EffectsPanelProps {
   onDragStart?: () => void
   onDragEnd?: () => void
   onResetSection?: () => void
+  embedded?: boolean
 }
 
 export function EffectsPanel({
@@ -16,7 +17,74 @@ export function EffectsPanel({
   onDragStart,
   onDragEnd,
   onResetSection,
+  embedded = false,
 }: EffectsPanelProps): React.JSX.Element {
+  const isModified = effects.vignetteAmount !== 0 || effects.vignetteMidpoint !== 50
+
+  const content = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+      {embedded && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '6px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11px',
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              color: 'var(--muted)',
+            }}
+          >
+            Optics &amp; Vignette
+          </span>
+          {onResetSection && isModified && (
+            <button
+              type="button"
+              onClick={onResetSection}
+              title="Reset Vignette"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--muted)',
+                cursor: 'pointer',
+                fontSize: '11px',
+              }}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      )}
+      <Slider
+        label="Vignette Amount"
+        value={effects.vignetteAmount}
+        min={-100}
+        max={100}
+        onChange={(v) => onChange('vignetteAmount', v)}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      />
+      <Slider
+        label="Vignette Midpoint"
+        value={effects.vignetteMidpoint}
+        min={0}
+        max={100}
+        defaultValue={50}
+        onChange={(v) => onChange('vignetteMidpoint', v)}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      />
+    </div>
+  )
+
+  if (embedded) return content
+
   return (
     <div
       style={{
@@ -40,6 +108,7 @@ export function EffectsPanel({
         </span>
         {onResetSection && (
           <button
+            type="button"
             onClick={onResetSection}
             title="Reset Effects"
             style={{
@@ -54,25 +123,7 @@ export function EffectsPanel({
           </button>
         )}
       </div>
-
-      <Slider
-        label="Vignette Amount"
-        value={effects.vignetteAmount}
-        min={-100}
-        max={100}
-        onChange={(v) => onChange('vignetteAmount', v)}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-      <Slider
-        label="Vignette Midpoint"
-        value={effects.vignetteMidpoint}
-        min={0}
-        max={100}
-        onChange={(v) => onChange('vignetteMidpoint', v)}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
+      {content}
     </div>
   )
 }
